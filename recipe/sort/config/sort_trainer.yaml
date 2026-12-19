@@ -1,0 +1,38 @@
+hydra:
+  searchpath:
+    - pkg://verl.trainer.config
+
+defaults:
+  - ppo_trainer
+  - _self_
+
+data:
+  return_raw_chat: true
+
+algorithm:
+  adv_estimator: grpo
+
+actor_rollout_ref:
+  rollout:
+    name: vllm
+    mode: sync
+    max_model_len: 8192
+    max_num_batched_tokens: ${actor_rollout_ref.rollout.max_model_len}
+  actor:
+    sft_loss_coeff: 1.0
+    grad_clip: 0.5
+    sft_grad_clip: 0.5
+    sft_micro_batch_size_per_gpu: ${actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu}
+    sft_optim: null
+    optim:
+      lr: 1.0e-6
+    sft_lr: 1.0e-6
+
+trainer:
+  project_name: SORT
+  method: token_weight
+  max_skeleton_length: 512
+  skeleton_temperature: 0.6
+  skeleton_top_p: 0.9
+  max_skeleton_prompt_length: 4096
+  sft_batch_size: 16
